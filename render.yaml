@@ -1,0 +1,29 @@
+# Render Blueprint — TagForge Backend
+# https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: tagforge-server
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: node index.js
+    plan: free
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3001"
+      - key: OPENROUTER_API_KEY
+        sync: false          # You'll set this in the Render dashboard
+      - key: OPENROUTER_MODEL
+        value: google/gemini-2.5-flash-lite
+      - key: JWT_SECRET
+        generateValue: true  # Render auto-generates a secure random string
+      - key: CORS_ORIGIN
+        sync: false          # Set to your Vercel URL after deploying the client
+      - key: DATABASE_PATH
+        value: /opt/render/project/src/db/tagforge.db
+    disk:
+      name: tagforge-data
+      mountPath: /opt/render/project/src/db
+      sizeGB: 1

@@ -9,7 +9,7 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const DB_PATH = join(__dirname, 'tagforge.db');
+const DB_PATH = process.env.DATABASE_PATH || join(__dirname, 'tagforge.db');
 const SCHEMA_PATH = join(__dirname, 'schema.sql');
 const USERS_JSON_PATH = join(__dirname, '..', 'data', 'users.json');
 
