@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+
+# Environment variables (NEVER commit real keys)
+.env
+.env.local
+.env.*.local
+server/.env
+client/.env.local
+
+# Database (local dev data — never commit)
+server/db/*.db
+server/db/*.db-wal
+server/db/*.db-shm
+
+# Migrated data files
+server/data/
+
+# Build output
+client/dist/
+server/dist/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Test coverage
+coverage/
+
+# Misc
+*.tgz
+
+# Original prototype (optional — remove this line to include it)
+project2-annotation-studio.html

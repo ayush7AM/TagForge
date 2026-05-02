@@ -1,0 +1,42 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   TagForge Dark Mode — Activated by [data-theme="dark"] on <html>
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+[data-theme="dark"] {
+  --bg: #1a1714;
+  --surface: #242019;
+  --surface2: #2e2a23;
+  --border: #3d3830;
+  --ink: #ede8dd;
+  --muted: #9a9488;
+  --accent: #e8682f;
+  --accent2: #4eca8b;
+  --accent3: #5b8fd9;
+
+  --pos: #4eca8b; --pos-bg: #1a3328;
+  --neg: #e8682f; --neg-bg: #3a2218;
+  --neu: #5b8fd9; --neu-bg: #1a2a42;
+  --mixed: #a970cc; --mixed-bg: #2e1f3f;
+  --question: #d9a830; --question-bg: #3a3018;
+  --request: #38b2cc; --request-bg: #183038;
+  --complaint: #e24d8a; --complaint-bg: #3a1830;
+  --feedback: #a89860; --feedback-bg: #2e2a18;
+
+  --toast-success: #4eca8b;
+  --toast-warning: #d9a830;
+  --toast-error: #e8682f;
+}
+
+[data-theme="dark"] body::before {
+  background-image: repeating-linear-gradient(
+    0deg, transparent, transparent 28px, rgba(237,232,221,0.03) 28px, rgba(237,232,221,0.03) 29px
+  );
+}
+
+[data-theme="dark"] .auth-card {
+  box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+}
+
+[data-theme="dark"] .toast {
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}

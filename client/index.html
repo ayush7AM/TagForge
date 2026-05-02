@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="TagForge — AI-powered text annotation studio for building high-quality NLP training datasets."/>
+  <title>TagForge — Text Annotation Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="/src/styles/main.css"/>
+  <link rel="stylesheet" href="/src/styles/dark.css"/>
+</head>
+<body>
+  <!-- Toast container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Batch import progress overlay -->
+  <div id="batchOverlay" class="batch-overlay hidden">
+    <div class="batch-card">
+      <div class="batch-title">Batch Import</div>
+      <div class="batch-status" id="batchStatus">Processing...</div>
+      <div class="batch-progress-wrap">
+        <div class="batch-progress-bar" id="batchProgressBar"></div>
+      </div>
+      <div class="batch-count" id="batchCount">0 / 0</div>
+      <button class="add-btn" id="batchCancelBtn" style="margin:16px auto 0;background:var(--neg);">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Auth overlay -->
+  <div id="authOverlay" class="auth-overlay">
+    <div class="auth-card">
+      <div class="logo-text" style="text-align:center;margin-bottom:20px;">Tag<span>Forge</span></div>
+      <p class="auth-subtitle">Sign in to start annotating</p>
+      <div id="authError" class="auth-error" style="display:none;"></div>
+      <form id="authForm" autocomplete="on">
+        <div class="form-group">
+          <label for="authEmail">Email</label>
+          <input type="email" id="authEmail" name="email" required autocomplete="email" placeholder="you@example.com"/>
+        </div>
+        <div class="form-group">
+          <label for="authPassword">Password</label>
+          <input type="password" id="authPassword" name="password" required autocomplete="current-password" minlength="6" placeholder="••••••••"/>
+        </div>
+        <button type="submit" class="add-btn auth-submit" id="authSubmitBtn" style="width:100%;justify-content:center;">
+          <div class="sp"></div>
+          <span class="bt">Sign In</span>
+        </button>
+      </form>
+      <p class="auth-toggle">
+        <span id="authToggleText">Don't have an account?</span>
+        <button type="button" id="authToggleBtn" class="link-btn">Register</button>
+      </p>
+    </div>
+  </div>
+
+  <!-- Main app -->
+  <div id="appContainer" class="container" style="display:none;">
+    <header>
+      <div class="logo-text">Tag<span>Forge</span></div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <button id="themeToggle" class="icon-btn" aria-label="Toggle dark mode" title="Toggle dark mode">🌙</button>
+        <div class="subtitle-badge">
+          <span id="userEmail" style="margin-right:6px;"></span>
+          <button id="logoutBtn" class="link-btn" style="font-size:10px;letter-spacing:1px;">LOGOUT</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <div>
+        <!-- Editor Panel -->
+        <div class="editor-panel" style="margin-bottom:16px;">
+          <div class="ep-header">
+            <div class="ep-title">Input Text</div>
+            <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted)">
+              <kbd>⌘Enter</kbd> add · <kbd>⌘Z</kbd> undo · <kbd>⌘⇧Z</kbd> redo
+            </div>
+          </div>
+          <textarea id="textInput" placeholder="Enter customer feedback, review, or any text to annotate…" rows="4" maxlength="2000" aria-label="Text input for annotation"></textarea>
+          <div class="char-counter" id="charCounter">0 / 2,000</div>
+          <div style="display:flex;align-items:center;gap:8px;margin:0 18px 16px;">
+            <button class="add-btn" id="addBtn" aria-label="Add text and auto-label with AI" style="margin:0;flex:1;">
+              <div class="sp"></div>
+              <span class="bt">＋ Add &amp; Auto-Label</span>
+            </button>
+            <label class="import-btn" tabindex="0" role="button" aria-label="Import file for batch annotation" title="Import .txt or .csv file">
+              📂 Import
+              <input type="file" id="batchFileInput" accept=".txt,.csv" style="display:none;"/>
+            </label>
+          </div>
+          <div class="samples">
+            <div class="samples-label">Quick samples</div>
+            <span class="sample-pill" role="button" tabindex="0" data-sample="0">Broken product</span>
+            <span class="sample-pill" role="button" tabindex="0" data-sample="1">Great service</span>
+            <span class="sample-pill" role="button" tabindex="0" data-sample="2">Refund request</span>
+            <span class="sample-pill" role="button" tabindex="0" data-sample="3">Mixed review</span>
+            <span class="sample-pill" role="button" tabindex="0" data-sample="4">Confused question</span>
+            <span class="sample-pill" role="button" tabindex="0" data-sample="5">Neutral update</span>
+          </div>
+        </div>
+
+        <div id="emptyState" class="empty-state">
+          Add some text above to start building your annotated dataset →
+        </div>
+        <ul id="annotationList" aria-label="Annotation queue"></ul>
+      </div>
+
+      <div class="sidebar">
+        <!-- Session Manager -->
+        <div class="stat-panel">
+          <div class="stat-header" style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Sessions</span>
+            <button id="newSessionBtn" class="session-add-btn" aria-label="New session" title="Create new session">＋</button>
+          </div>
+          <div id="sessionList" class="session-list"></div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stat-panel">
+          <div class="total-box">
+            <div class="total-num" id="totalCount">0</div>
+            <div class="total-label">SAMPLES ANNOTATED</div>
+          </div>
+          <div class="stat-header">Sentiment Distribution</div>
+          <div class="stat-body" id="sentimentStats"></div>
+        </div>
+        <div class="stat-panel">
+          <div class="stat-header">Intent Distribution</div>
+          <div class="stat-body" id="intentStats"></div>
+        </div>
+
+        <!-- Confidence Filter -->
+        <div class="stat-panel">
+          <div class="stat-header">Confidence Filter</div>
+          <div class="stat-body" style="padding:12px 16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);">Show ≥</span>
+              <span id="confidenceValue" style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:var(--accent);">0%</span>
+            </div>
+            <input type="range" id="confidenceSlider" min="0" max="100" value="0" class="confidence-slider" aria-label="Confidence threshold filter"/>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;">
+          <button class="export-btn" id="exportJsonBtn" aria-label="Export as JSON" style="flex:1;">⬇ JSON</button>
+          <button class="export-btn" id="exportCsvBtn" aria-label="Export as CSV" style="flex:1;background:var(--accent3);">⬇ CSV</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
